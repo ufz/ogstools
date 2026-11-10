@@ -1,5 +1,5 @@
 """
-Fast data access for xdmf
+Fast data access for XDMF
 =========================
 
 This example shows how to quickly access values of MeshSeries in XDMF format.
@@ -13,6 +13,7 @@ This example shows how to quickly access values of MeshSeries in XDMF format.
 
 # sphinx_gallery_end_ignore
 
+import h5py
 import matplotlib.pyplot as plt
 
 import ogstools as ot
@@ -72,3 +73,34 @@ fig, ax = plt.subplots()
 ax.plot(ms.timevalues, pressures)
 ax.legend(["point 5", "point 15", "point 47"])
 fig.show()
+
+# %% [markdown]
+# Access the H5-file directly (advanced)
+# --------------------------------------
+# To execute the fast probing on MeshSeries saved in XDMF format, ogstools utilises
+# a python library called `h5py <https://docs.h5py.org/en/stable/>`_ to efficiently
+# read the underlying h5-file which contains the actual data. If you wish to access the underlying h5-file
+# directly you can get their paths using :meth:`~ogstools.MeshSeries.rawdata_file`.
+# You can then read the timevalues and mesh data (in this case pressure) directly from the file.
+# Each data field is stored with one row per time index and one column per spatial index (i.e. point or cell id).
+
+# %%
+h5_path = ms.rawdata_file()
+with h5py.File(h5_path, "r") as h5_file:
+    mesh_group = next(iter(h5_file["meshes"].values()))
+    print(list(mesh_group.keys()))
+    h5_times = h5_file["times"][:]
+    h5_pressures = mesh_group["pressure"][:, [5, 15, 47]]
+
+# %% [markdown]
+# Since the data in the h5-file is stored in the units used
+# by the simulation (in this case Pa instead of MPa) we have to transform it
+# before we plot again to check that we have accessed the same data
+# %%
+h5_pressures = ot.variables.pressure.transform(h5_pressures)
+fig, ax = plt.subplots()
+ax.plot(h5_times, h5_pressures)
+ax.legend(["point 5", "point 15", "point 47"])
+fig.show()
+
+# %%
