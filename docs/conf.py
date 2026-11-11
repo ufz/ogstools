@@ -62,6 +62,7 @@ exclude_patterns = [
     "examples/**/README.rst",
     "examples/README.rst",
     "user-guide/README.rst",
+    "changes/*.*.md",
 ]
 
 myst_enable_extensions = ["dollarmath", "colon_fence", "amsmath"]
