@@ -88,6 +88,7 @@
 
 - Evaluation of mechanical integrity criteria
 - Meshing spatial data ([!498](https://gitlab.opengeosys.org/ogs/tools/ogstools/-/merge_requests/498))
+- Notebook showing probing both with `MeshSeries.probe` and `MeshSeries.probe_values`. Explains in particular how to access data fast for MeshSeries read from XDMF files. ([!526](https://gitlab.opengeosys.org/ogs/tools/ogstools/-/merge_requests/526))
 
 ### Updated Examples
 
