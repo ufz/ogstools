@@ -1,3 +1,7 @@
+---
+orphan: true
+---
+
 # Changelog
 
 This directory contains short Markdown "news fragments" that Towncrier collects into the next [release notes](../releases/index.md).
