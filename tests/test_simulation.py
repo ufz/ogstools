@@ -367,7 +367,11 @@ def test_model_restart(tmp_path: Path) -> None:
 
 
 @pytest.mark.system
-def test_simulation_status_invalid_prj() -> None:
+@pytest.mark.parametrize(
+    ("check", "write_logs"), [(True, True), (True, False), (False, True)]
+)
+def test_simulation_status_invalid_prj(check: bool, write_logs: bool) -> None:
+    """A failed run raises with its log unless checking is disabled."""
 
     file = (
         ot.definitions.EXAMPLES_DIR
@@ -379,7 +383,18 @@ def test_simulation_status_invalid_prj() -> None:
         tag="invalid", attrib_list=["invalid"], attrib_value_list=["0"]
     )
     model = ot.Model(prj)
-    sim = model.run()
+    model.execution.write_logs = write_logs
+    if check:
+        with pytest.raises(
+            RuntimeError, match="OGS simulation failed"
+        ) as error:
+            model.run()
+        if write_logs:
+            assert "invalid" in str(error.value).lower()
+        else:
+            assert "No log available" in str(error.value)
+        return
+    sim = model.run(check=False)
     assert (
         sim.status == sim.Status.error
     ), f"Simulation status: {sim.status_str}"

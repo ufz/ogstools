@@ -1,5 +1,7 @@
 import os
 import shutil
+from types import SimpleNamespace
+from unittest.mock import Mock
 
 import pytest
 import pyvista as pv
@@ -7,6 +9,40 @@ import pyvista as pv
 import ogstools as ot
 from ogstools import examples
 from ogstools.definitions import EXAMPLES_DIR
+
+
+@pytest.mark.parametrize(
+    ("failed", "check", "has_log"),
+    [
+        (False, True, True),
+        (True, True, True),
+        (True, True, False),
+        (True, False, True),
+    ],
+)
+def test_model_run_check(tmp_path, monkeypatch, failed, check, has_log):
+    """A failed run reports its log unless checking is disabled."""
+    log = tmp_path / "log.txt"
+    if has_log:
+        log.write_text("OGS error details\n")
+    sim = SimpleNamespace(log_file=log)
+    controller = Mock()
+    controller.Status = ot.Simulation.Status
+    controller.status = (
+        controller.Status.error if failed else controller.Status.done
+    )
+    controller.run.return_value = sim
+    monkeypatch.setattr(
+        ot.Model, "controller", lambda *args, **kwargs: controller
+    )
+    model = examples.load_model_liquid_flow_simple()
+    if failed and check:
+        with pytest.raises(RuntimeError) as error:
+            model.run(check=check)
+        expected = "OGS error details" if has_log else "No log available"
+        assert expected in str(error.value)
+    else:
+        assert model.run(check=check) is sim
 
 
 def test_model_construct_without_explicit_meshes():

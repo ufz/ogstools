@@ -266,6 +266,7 @@ class Model(StorageBase):
         target: Path | str | None = None,
         overwrite: bool | None = None,
         id: str | None = None,
+        check: bool = True,
     ) -> "Simulation":
         """
         Run a simulation to completion and wait for it to finish.
@@ -277,6 +278,8 @@ class Model(StorageBase):
                             If None, uses a default location.
         :param overwrite:   If True, overwrite existing output directory.
         :param id:          Optional identifier for the resulting Simulation.
+        :param check:       Raise RuntimeError with the log if the simulation fails.
+        :raises RuntimeError: If the simulation fails and `check` is True.
         :returns:           A :class:`ogstools.Simulation` object containing the completed
                             simulation results and metadata.
         """
@@ -287,7 +290,17 @@ class Model(StorageBase):
         sim_controller = self.controller(
             sim_output=target_result, overwrite=overwrite
         )
-        return sim_controller.run(target=target, id=id)
+        sim = sim_controller.run(target=target, id=id)
+        if check and sim_controller.status == sim_controller.Status.error:
+            log = sim.log_file
+            detail = (
+                f"Log ({log}):\n{log.read_text(errors='replace')}"
+                if log.is_file()
+                else "No log available. Set execution.write_logs to True."
+            )
+            msg = f"OGS simulation failed.\n{detail}"
+            raise RuntimeError(msg)
+        return sim
 
     def controller(
         self,

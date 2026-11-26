@@ -4,6 +4,8 @@
 
 ## API breaking changes
 
+- `Model.run` raises `RuntimeError` with the OGS log on failure by default. Pass `check=False` to return the failed simulation instead.
+
 ## Deprecations
 
 ### Removed Modules
