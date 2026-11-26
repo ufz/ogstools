@@ -15,7 +15,7 @@ The names of the method calls are based on the corresponding XML tags.
 import ogstools as ot
 
 output_dir = ot.definitions.temp_dir("prj_creation", "examples")
-prj = ot.Project(output_file=output_dir / "mechanics_new.prj")
+prj = ot.Project()
 
 # %%
 # Define geometry and/or meshes, we expect the gml to be in the same folder like the prj file:
@@ -153,6 +153,8 @@ prj.linear_solvers.add_lin_solver(
 )
 
 # %%
+# Save the project and its geometry before running the model.
+prj.save(output_dir)
 m = ot.Model(project=prj, meshes=ot.definitions.EXAMPLES_DIR / "prj")
 fig = m.plot_constraints()
 fig.show()
