@@ -14,7 +14,6 @@ The names of the method calls are based on the corresponding XML tags.
 
 import ogstools as ot
 
-output_dir = ot.definitions.temp_dir("prj_creation", "examples")
 prj = ot.Project()
 
 # %%
@@ -153,8 +152,6 @@ prj.linear_solvers.add_lin_solver(
 )
 
 # %%
-# Save the project and its geometry before running the model.
-prj.save(output_dir)
 m = ot.Model(project=prj, meshes=ot.definitions.EXAMPLES_DIR / "prj")
 fig = m.plot_constraints()
 fig.show()

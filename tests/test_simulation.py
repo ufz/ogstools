@@ -370,7 +370,9 @@ def test_model_restart(tmp_path: Path) -> None:
 @pytest.mark.parametrize(
     ("check", "write_logs"), [(True, True), (True, False), (False, True)]
 )
-def test_simulation_status_invalid_prj(check: bool, write_logs: bool) -> None:
+def test_simulation_status_invalid_prj(
+    tmp_path: Path, check: bool, write_logs: bool
+) -> None:
     """A failed run raises with its log unless checking is disabled."""
 
     file = (
@@ -388,9 +390,13 @@ def test_simulation_status_invalid_prj(check: bool, write_logs: bool) -> None:
         with pytest.raises(
             RuntimeError, match="OGS simulation failed"
         ) as error:
-            model.run()
+            model.run(tmp_path / "simulation")
         if write_logs:
-            assert "invalid" in str(error.value).lower()
+            log = tmp_path / "simulation" / "result" / "log.txt"
+            lines = log.read_text(errors="replace").splitlines(keepends=True)
+            assert "".join(lines[-10:]) in str(error.value)
+            assert len(lines) > 10
+            assert lines[0] not in str(error.value)
         else:
             assert "No log available" in str(error.value)
         return
@@ -398,3 +404,19 @@ def test_simulation_status_invalid_prj(check: bool, write_logs: bool) -> None:
     assert (
         sim.status == sim.Status.error
     ), f"Simulation status: {sim.status_str}"
+
+
+@pytest.mark.system
+@pytest.mark.parametrize("check", [True, False])
+def test_simulation_nonlinear_solver_failure(
+    good_model: ot.Model, check: bool
+) -> None:
+    """A solver failure raises unless checking is disabled."""
+    model = good_model.copy()
+    model.project.replace_text(0, xpath=".//max_iter")
+    if check:
+        with pytest.raises(RuntimeError, match="nonlinear solver failed"):
+            model.run()
+    else:
+        sim = model.run(check=False)
+        assert sim.status == sim.Status.error
