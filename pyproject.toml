@@ -325,7 +325,7 @@ pinned = [
 ]
 
 
-dev = ["pre-commit>=2.20", "build", "black==24.4.0", "types-lxml>=2025.8.0",]
+dev = ["pre-commit>=2.20", "build", "black==24.4.0", "types-lxml>=2025.8.0", "towncrier>=26.9.0"]
 test = ["coverage", "hypothesis", "pytest", "pytest-cov", "pytest-mpl>=0.17.0", "pytest-xdist", "pytest-dependency"]
 docs = [
   "livereload",
@@ -601,3 +601,57 @@ reportCallIssue = false
 
 [tool.pylint.messages_control]
 disable = ["C0415"] # import outside toplevel
+
+[tool.towncrier]
+package = "ogstools"
+name = "OGSTools"
+filename = "docs/releases/ogstools-{version}.md"
+directory = "docs/changes"
+issue_format = "[!{issue}](https://gitlab.opengeosys.org/ogs/tools/ogstools/-/merge_requests/{issue})"
+title_format = "# {name} {version} Release Notes\n\n{project_date}\n"
+single_file = false
+
+[[tool.towncrier.type]]
+directory = "breaking"
+name = "API breaking changes"
+showcontent = true
+
+[[tool.towncrier.type]]
+directory = "deprecation"
+name = "Deprecations"
+showcontent = true
+
+[[tool.towncrier.type]]
+directory = "removal"
+name = "Removed Modules"
+showcontent = true
+
+[[tool.towncrier.type]]
+directory = "bugfix"
+name = "Bugfixes"
+showcontent = true
+
+[[tool.towncrier.type]]
+directory = "feature"
+name = "Features"
+showcontent = true
+
+[[tool.towncrier.type]]
+directory = "infra"
+name = "Infrastructure"
+showcontent = true
+
+[[tool.towncrier.type]]
+directory = "doc"
+name = "Documentation"
+showcontent = true
+
+[[tool.towncrier.type]]
+directory = "doc_new"
+name = "New Examples"
+showcontent = true
+
+[[tool.towncrier.type]]
+directory = "doc_updated"
+name = "Updated Examples"
+showcontent = true

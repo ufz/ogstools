@@ -2,10 +2,9 @@
 
 # Release procedure
 
-- Make sure there is a complete changelog at `docs/releases` and added to the corresponding `index.md`.
-  - Migration guide for breaking changes
-  - Links to merge requests
-  - Include date of release
+- Generate the release notes with `towncrier build --version <version>`.
+  Towncrier writes `docs/releases/ogstools-<version>.md` and prompts to remove the fragments it used.
+  Add the new release notes to `docs/releases/index.md`.
 - Update pinned dependencies in `pyproject.toml` and `uv.lock`
 - In `docs/conf.py` update the binder branch (around line 218) to the new ogs / ogstools tag pair. Update OGSTools version in the [binder repo](https://github.com/bilke/binder-ogs-requirements). See this [example](https://github.com/bilke/binder-ogs-requirements/commit/7a5bdd0847c7ae41f92a943d3b1c7c94ed704eea)
 - Change fallback_version in pyproject.toml

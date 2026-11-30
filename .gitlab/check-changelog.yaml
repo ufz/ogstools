@@ -1,0 +1,27 @@
+stages:
+  test
+
+check-changelog:
+  stage: test
+  image: python:3.14
+  needs: []
+
+  variables:
+    GIT_DEPTH: "0"
+
+  rules:
+    - if: '$CI_MERGE_REQUEST_LABELS =~ /(^|,)no-changelog(,|$)/'
+      when: never
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+
+  before_script:
+    - python -m pip install towncrier
+    - git fetch origin "$CI_MERGE_REQUEST_TARGET_BRANCH_NAME"
+
+  script:
+    - |
+      if ! compgen -G "docs/changes/${CI_MERGE_REQUEST_IID}.*.md" > /dev/null; then
+        echo "Missing changelog fragment: add docs/changes/${CI_MERGE_REQUEST_IID}.<TYPE>.md."
+        exit 1
+      fi
+    - towncrier check --compare-with "origin/$CI_MERGE_REQUEST_TARGET_BRANCH_NAME"

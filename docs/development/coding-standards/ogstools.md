@@ -56,11 +56,10 @@ The [patterns](patterns.md) describe the framework skeleton that the components 
 
 ### Release notes
 
-- Every user-visible feature, fix and breaking change gets a release-notes bullet, under its fixed headings.
-  The bullet ends with the MR link. Internal changes get no bullet.
+- Add a fragment in `docs/changes/` for every user-visible feature, fix and breaking change.
+  Follow the naming and content rules in the [changelog fragment guide](../../changes/README.md).
+  Towncrier adds the MR link from the fragment filename.
 - Name API in release notes as inline code with its class (`` `Class.method` ``), not as Sphinx roles.
-- Release-notes bullets go into `docs/releases/ogstools-0.x.md`.
-- The MR link at the end of a release-notes bullet has the form `([!465](https://gitlab.opengeosys.org/ogs/tools/ogstools/-/merge_requests/465))`.
 
 ## Merge requests and commits
 
