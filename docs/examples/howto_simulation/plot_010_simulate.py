@@ -45,6 +45,7 @@ See :py:class:`ogstools.core.execution.Execution` for the full list of options.
 import ogstools as ot
 
 model = ot.Model(ot.definitions.EXAMPLES_DIR / "prj" / "simple_mechanics.prj")
+# A failed run raises an error with the end of the log. Use check=False to inspect it instead.
 sim = model.run()
 # Optionally save the simulation data
 sim.save()

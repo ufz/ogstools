@@ -4,6 +4,7 @@
 
 import copy
 import typing
+from collections import deque
 from pathlib import Path
 
 import numpy as np
@@ -266,6 +267,7 @@ class Model(StorageBase):
         target: Path | str | None = None,
         overwrite: bool | None = None,
         id: str | None = None,
+        check: bool = True,
     ) -> "Simulation":
         """
         Run a simulation to completion and wait for it to finish.
@@ -277,6 +279,8 @@ class Model(StorageBase):
                             If None, uses a default location.
         :param overwrite:   If True, overwrite existing output directory.
         :param id:          Optional identifier for the resulting Simulation.
+        :param check:       Raise RuntimeError with the last ten log lines if the simulation fails.
+        :raises RuntimeError: If the simulation fails and `check` is True.
         :returns:           A :class:`ogstools.Simulation` object containing the completed
                             simulation results and metadata.
         """
@@ -287,7 +291,18 @@ class Model(StorageBase):
         sim_controller = self.controller(
             sim_output=target_result, overwrite=overwrite
         )
-        return sim_controller.run(target=target, id=id)
+        sim = sim_controller.run(target=target, id=id)
+        if check and sim_controller.status == sim_controller.Status.error:
+            log = sim.log_file
+            if log.is_file():
+                with log.open(errors="replace") as log_file:
+                    tail = "".join(deque(log_file, maxlen=10))
+                detail = f"Last 10 lines of log ({log}):\n{tail}"
+            else:
+                detail = "No log available. Set execution.write_logs to True."
+            msg = f"OGS simulation failed.\n{detail}"
+            raise RuntimeError(msg)
+        return sim
 
     def controller(
         self,
