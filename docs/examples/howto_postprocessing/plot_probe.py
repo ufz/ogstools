@@ -107,6 +107,18 @@ material_id_values = ms.probe_values([], "MaterialIDs", ids=cell_ids)
 print(f"Shape of material_id_values: {material_id_values.shape}")
 
 # %% [markdown]
+# To find the point or cell ids you can use pyvistas `find_closest_point` or `find_containing_cell` functions (though note that the first mesh has to be read and its entire geometry constructed for these operations which can be computationally intensive as well).
+
+# %%
+points = ([12, 4, 0], [10, 0, 0], [0, 3.5, 0])
+print(
+    f"point ids: {[ms[0].find_closest_point(coordinates) for coordinates in points]}"
+)
+cell_centers = ([0.5, 1.25, 0], [1.5, 1.75, 0], [2.5, 0.25, 0])
+print(
+    f"cell ids: {[ms[0].find_containing_cell(coordinates) for coordinates in cell_centers]}"
+)
+# %% [markdown]
 # Access the H5-file directly (advanced)
 # --------------------------------------
 # To execute the fast probing on MeshSeries saved in XDMF format, OGSTools utilises
